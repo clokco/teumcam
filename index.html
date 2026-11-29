@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#3B5BDB">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="description" content="수업 시간표와 통학 시간 사이에 숨은 틈새시간을 자동으로 찾아, 딱 맞는 마이크로 미션으로 바꿔주는 AI 틈새시간 캠퍼스 매니저">
   <title>틈캠 TeumCam · AI 틈새시간 캠퍼스 매니저</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B5BDB'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%2312B886' stroke-width='7'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23C2482B'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23FFFFFF' stroke-width='6'/%3E%3Cpath d='M32 18a14 14 0 0 1 14 14' fill='none' stroke='%23F5C9BB' stroke-width='6'/%3E%3C/svg%3E">
+  <!-- Pretendard 웹폰트 (로딩 실패 시 시스템 한글 폰트로 자동 대체) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -31,7 +34,7 @@
           <span class="mode-track" aria-hidden="true"><span class="mode-thumb"></span></span>
           <span class="mode-label" id="mode-label">집중 모드</span>
         </button>
-        <button type="button" class="btn btn-sample" data-action="goto-ai">✨ AI 과제 쪼개기</button>
+        <button type="button" class="btn btn-sample" data-action="goto-ai">AI 과제 쪼개기</button>
         <div class="auth-area" id="auth-area">
           <button type="button" class="btn btn-auth" data-action="auth-open">로그인</button>
         </div>
@@ -203,7 +206,7 @@
                   <span>식사·이동 버퍼 (분)</span>
                   <input type="number" id="buffer-min" min="10" max="90" step="5" inputmode="numeric">
                 </label>
-                <p class="muted small field-hint">공강 카드의 <strong>[🍽️ 식사·이동]</strong> 토글을 켰을 때 가용 시간에서 빼는 시간이에요.</p>
+                <p class="muted small field-hint">공강 카드의 <strong>[식사·이동]</strong> 토글을 켰을 때 가용 시간에서 빼는 시간이에요.</p>
               </div>
               <label class="switch-row">
                 <input type="checkbox" id="commute-remote-campus">
@@ -343,7 +346,7 @@
   <div class="modal" id="flash-modal" hidden>
     <div class="modal-backdrop" data-action="flash-close"></div>
     <div class="modal-card flash-card" role="dialog" aria-modal="true" aria-labelledby="flash-title">
-      <h3 id="flash-title">⚡ 갑자기 생긴 틈새</h3>
+      <h3 id="flash-title">갑자기 생긴 틈새</h3>
       <p class="muted small flash-desc">휴강이나 대기처럼 시간표에 없던 틈이 생겼나요? 시간과 장소만 고르면 지금 딱 맞는 할 일을 골라 드려요.</p>
       <div class="flash-label">얼마나 비나요?</div>
       <div class="flash-group" id="flash-minutes" role="group" aria-label="남은 시간"></div>
@@ -358,7 +361,7 @@
   <div class="modal" id="pick-modal" hidden>
     <div class="modal-backdrop" data-action="pick-close"></div>
     <div class="modal-card pick-card" role="dialog" aria-modal="true" aria-labelledby="pick-title">
-      <h3 id="pick-title">🔄 다른 추천 고르기</h3>
+      <h3 id="pick-title">다른 추천 고르기</h3>
       <p class="muted small pick-context" id="pick-context"></p>
       <ul class="pick-list" id="pick-list"></ul>
       <div class="timer-foot"><span></span><button type="button" class="link-btn" data-action="pick-close">닫기</button></div>
@@ -369,7 +372,7 @@
   <div class="modal" id="auth-modal" hidden>
     <div class="modal-backdrop" data-action="auth-close"></div>
     <div class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-      <h3 id="auth-title">☁️ 클라우드 로그인</h3>
+      <h3 id="auth-title">클라우드 로그인</h3>
 
       <!-- 비로그인 -->
       <div id="auth-guest">

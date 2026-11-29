@@ -523,15 +523,21 @@ const TeumCore = (() => {
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
     spark: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
     check: '<polyline points="20 6 9 17 4 12"/>',
+    bus: '<rect x="4" y="3" width="16" height="14" rx="2"/><line x1="4" y1="11" x2="20" y2="11"/><line x1="7" y1="17" x2="7" y2="20"/><line x1="17" y1="17" x2="17" y2="20"/>',
+    car: '<path d="M3 13l2-6h14l2 6v5H3z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>',
+    walk: '<circle cx="13" cy="4" r="2"/><path d="M10 21l2-7-3-3 2-4 4 3 3 1"/><path d="M8 12l-2 3"/>',
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/>',
+    swap: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+    cloud: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
     alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
   };
   const icon = (name, size = 16) =>
     `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 
   const PLACE_FULL = { transit: '대중교통 이동 중', drive: '운전 중', walk: '도보 이동 중', desk: '캠퍼스 책상', wait: '대기 중', home: '집 (원격수강 시간대)' };
-  const PLACE_ICON = { transit: '🚌', drive: '🚗', walk: '🚶', desk: '🏫', wait: '⏳', home: '🏠' };
+  const PLACE_ICON = { transit: icon('bus', 13), drive: icon('car', 13), walk: icon('walk', 13), desk: icon('book', 13), wait: icon('clock', 13), home: icon('home', 13) };
   /** 돌발 틈새에서 고를 수 있는 '현재 장소' */
-  const FLASH_PLACES = [['transit', '🚌 대중교통'], ['desk', '🏫 캠퍼스 책상'], ['walk', '🚶 걷는 중'], ['drive', '🚗 운전 중']];
+  const FLASH_PLACES = [['transit', '대중교통'], ['desk', '캠퍼스 책상'], ['walk', '걷는 중'], ['drive', '운전 중']];
   const FLASH_MINUTES = [15, 30, 45];
   const REST_MESSAGE = '눈을 감고 10분만 쉬어도 다음 수업 집중력이 올라가요';
   const CLASS_TAG = {
@@ -634,7 +640,7 @@ const TeumCore = (() => {
   function recRow(rec, key, swappable) {
     const tpl = rec.source === 'template' ? '<span class="tag tag-tpl">추천 템플릿</span>' : '<span class="tag tag-mine">내 할 일</span>';
     const swap = swappable
-      ? `<button type="button" class="icon-btn icon-btn-swap" data-action="swap-rec" data-rec="${esc(key)}" aria-label="다른 추천 목록에서 고르기: ${esc(rec.title)}" title="다른 추천">🔄</button>`
+      ? `<button type="button" class="icon-btn icon-btn-swap" data-action="swap-rec" data-rec="${esc(key)}" aria-label="다른 추천 목록에서 고르기: ${esc(rec.title)}" title="다른 추천">${icon('swap', 16)}</button>`
       : '';
     return `<li class="rec">
       <div class="rec-main">
@@ -660,7 +666,7 @@ const TeumCore = (() => {
         <div class="tl-time"><span>${fmtTime(it.start)}</span><span>${fmtTime(it.end)}</span></div>
         <div class="tl-card">
           <div class="tl-name">${esc(it.name)}${it.status === 'now' ? ` <span class="badge badge-now">${nowWord}</span>` : ''}${it.status === 'past' ? ` ${endedBadge}` : ''}${it.overlap ? ` <span class="badge badge-warn">${icon('alert', 12)} 시간 겹침</span>` : ''}</div>
-          <div class="tl-sub">${classTag(key)}<span>${fmtDur(it.duration)}</span>${it.home ? '<span class="tag tag-home">🏠 집에서 수강</span>' : ''}</div>
+          <div class="tl-sub">${classTag(key)}<span>${fmtDur(it.duration)}</span>${it.home ? '<span class="tag tag-home">집에서 수강</span>' : ''}</div>
         </div>
       </li>`;
     }
@@ -676,29 +682,29 @@ const TeumCore = (() => {
     const toggles = isGap && !past
       ? `<div class="tl-toggles">${
         it.canBuffer
-          ? `<button type="button" class="pill-toggle" data-action="toggle-buffer" data-key="${esc(it.prefKey)}" aria-pressed="${it.bufferOn}" title="식사·이동 시간을 뺀 실제 가용 시간으로 계산해요">🍽️ 식사·이동 -${it.bufferMin}분</button>`
+          ? `<button type="button" class="pill-toggle" data-action="toggle-buffer" data-key="${esc(it.prefKey)}" aria-pressed="${it.bufferOn}" title="식사·이동 시간을 뺀 실제 가용 시간으로 계산해요">식사·이동 -${it.bufferMin}분</button>`
           : ''
-      }<button type="button" class="pill-toggle pill-rest" data-action="toggle-rest" data-key="${esc(it.prefKey)}" data-date="${esc(dateStr)}" aria-pressed="${it.rest}" title="이번 공강은 할 일 없이 쉬어요">☕ 휴식</button></div>`
+      }<button type="button" class="pill-toggle pill-rest" data-action="toggle-rest" data-key="${esc(it.prefKey)}" data-date="${esc(dateStr)}" aria-pressed="${it.rest}" title="이번 공강은 할 일 없이 쉬어요">휴식</button></div>`
       : '';
 
     // 가용 시간 안내: 식사·이동 버퍼 / 이동 중 원격강의 수강
     const notes = [];
     if (!past && it.bufferOn) {
-      notes.push(`<p class="net-note">🍽️ 실제 가용 ${it.net}분 <span>(총 ${it.duration}분 중 식사·이동 제외)</span></p>`);
+      notes.push(`<p class="net-note">실제 가용 ${it.net}분 <span>(총 ${it.duration}분 중 식사·이동 제외)</span></p>`);
     }
     if (!past && isCommute && it.busyMin > 0) {
       const names = Array.from(new Set(it.busy.flatMap((m) => m.names))).join('·');
-      notes.push(`<p class="net-note net-note-remote">📡 실제 가용 ${it.net}분 <span>(총 ${it.duration}분 중 '${esc(names)}' 수강 ${it.busyMin}분 제외 · 이동 중 수강)</span></p>`);
+      notes.push(`<p class="net-note net-note-remote">실제 가용 ${it.net}분 <span>(총 ${it.duration}분 중 '${esc(names)}' 수강 ${it.busyMin}분 제외 · 이동 중 수강)</span></p>`);
     }
     if (!past && it.lunchHint) {
-      notes.push(`<p class="hint-soft">🍽️ 점심 시간대 공강이에요. 식사·이동 ${it.bufferMin}분을 빼고 계획해 볼까요? <button type="button" class="link-btn" data-action="toggle-buffer" data-key="${esc(it.prefKey)}">식사 시간 빼기</button></p>`);
+      notes.push(`<p class="hint-soft">점심 시간대 공강이에요. 식사·이동 ${it.bufferMin}분을 빼고 계획해 볼까요? <button type="button" class="link-btn" data-action="toggle-buffer" data-key="${esc(it.prefKey)}">식사 시간 빼기</button></p>`);
     }
 
     let body;
     if (past) {
       body = '<p class="muted small">지나간 틈새예요.</p>';
     } else if (it.rest) {
-      body = `<div class="rest-note"><strong>☕ 재충전 휴식 시간</strong><p>${REST_MESSAGE}</p></div>`;
+      body = `<div class="rest-note"><strong>재충전 휴식 시간</strong><p>${REST_MESSAGE}</p></div>`;
     } else if (!it.recs.length) {
       body = `<p class="muted small">${it.avail < 10 ? (it.bufferOn ? '식사·이동을 빼면 남는 시간이 짧아요. 여유 있게 쉬어가요.' : '시간이 짧아요. 잠깐 숨 돌리며 쉬어가요.') : '지금 조건에 맞는 미션이 없어요. 할 일 보관함에 추가해 보세요.'}</p>`;
     } else {
@@ -712,7 +718,7 @@ const TeumCore = (() => {
         .join('')}</ul>`;
     }
     const nowBadge = it.status === 'now' ? `<span class="badge badge-now">지금 · 남은 ${it.avail}분</span>` : '';
-    const restBadge = it.rest ? '<span class="tag tag-rest">☕ 휴식</span>' : '';
+    const restBadge = it.rest ? '<span class="tag tag-rest">휴식</span>' : '';
     return `<li class="tl-item tl-block${it.rest ? ' is-rest' : ''}${stateCls}">
       <div class="tl-time"><span>${fmtTime(it.start)}</span><span>${fmtTime(it.end)}</span></div>
       <div class="tl-card">
@@ -733,10 +739,11 @@ const TeumCore = (() => {
     const max = Math.max(60, ...mins);
     const names = ['월', '화', '수', '목', '금', '토', '일'];
     const label = mins.map((m, i) => `${names[i]} ${m}분`).join(', ');
+    const peakIdx = Math.max(...mins) > 0 ? mins.indexOf(Math.max(...mins)) : -1;
     const cols = mins
       .map((m, i) => {
         const h = m > 0 ? Math.max(5, Math.round((m / max) * 100)) : 0;
-        return `<div class="bar-col${i === todayIdx ? ' is-today' : ''}">
+        return `<div class="bar-col${i === todayIdx ? ' is-today' : ''}${i === peakIdx ? ' is-peak' : ''}">
           <span class="bar-val">${m || ''}</span>
           <div class="bar-track"><div class="bar" style="height:${h}%"></div></div>
           <span class="bar-day">${names[i]}</span>
@@ -817,15 +824,15 @@ const TeumCore = (() => {
     }
     const isAI = !loading && coach && coach.engine === 'gemini';
     const badge = isAI
-      ? `<span class="badge badge-ai">✨ Gemini API 실시간 응답</span>${coach.source && SOURCE_LABEL[coach.source] ? `<span class="muted small">${esc(SOURCE_LABEL[coach.source])}</span>` : ''}`
+      ? `<span class="badge badge-ai">Gemini API 실시간 응답</span>${coach.source && SOURCE_LABEL[coach.source] ? `<span class="muted small">${esc(SOURCE_LABEL[coach.source])}</span>` : ''}`
       : '<span class="badge badge-smart">스마트 기본 분석</span>';
     const notice = !loading && coach && coach.notice ? `<p class="notice">${esc(coach.notice)}</p>` : '';
 
     $('#brief-card').innerHTML = `<div class="card-head brief-head">
         <h2>AI 틈새 브리핑</h2>
         <div class="brief-head-actions">
-          <span class="badge badge-ai">✨ ${esc(DAY_NAMES[day])}요일</span>
-          ${canCoach ? `<button type="button" class="btn btn-ai btn-sm" data-action="ai-coach" ${loading ? 'disabled aria-busy="true"' : ''}>✨ AI 맞춤 코칭</button>` : ''}
+          <span class="badge badge-ai">${esc(DAY_NAMES[day])}요일</span>
+          ${canCoach ? `<button type="button" class="btn btn-ai btn-sm" data-action="ai-coach" ${loading ? 'disabled aria-busy="true"' : ''}>AI 맞춤 코칭</button>` : ''}
         </div>
       </div>
       ${body}
@@ -903,7 +910,7 @@ const TeumCore = (() => {
       <article class="stat stat-gap">
         <div class="stat-label">${dayWord} 확보된 틈새시간</div>
         <div class="stat-value">${plan.totalFree ? fmtDur(plan.totalFree) : '0분'}</div>
-        <div class="stat-sub">통학 ${fmtDur(plan.commuteFree)} + 공강 ${fmtDur(plan.gapFree)}${plan.bufferTotal ? ` · 🍽️ 식사·이동 -${fmtDur(plan.bufferTotal)}` : ''}${plan.restTotal ? ` · ☕ 휴식 ${fmtDur(plan.restTotal)} 제외` : ''}</div>
+        <div class="stat-sub">통학 ${fmtDur(plan.commuteFree)} + 공강 ${fmtDur(plan.gapFree)}${plan.bufferTotal ? ` · 식사·이동 -${fmtDur(plan.bufferTotal)}` : ''}${plan.restTotal ? ` · 휴식 ${fmtDur(plan.restTotal)} 제외` : ''}</div>
       </article>
       <article class="stat stat-today">
         <div class="stat-label">오늘 되찾은 시간</div>
@@ -939,7 +946,7 @@ const TeumCore = (() => {
     }
     // 원격강의는 집에서 듣는 것으로 계산했다는 점을 투명하게 알리고, 바꿀 수 있는 곳으로 안내
     if (plan.hasClasses && plan.remoteAtHome) {
-      banner += `<div class="banner banner-note"><span>🏠 ${
+      banner += `<div class="banner banner-note"><span>${
         plan.noCommute
           ? '이 날은 원격강의만 있어 <strong>통학 블록이 없어요</strong>.'
           : `원격강의는 집에서 듣는 것으로 보고, 통학을 <strong>첫 대면 일정(${fmtTime(plan.firstOnsite)})</strong> 기준으로 잡았어요.`
@@ -962,16 +969,16 @@ const TeumCore = (() => {
     // 지금 추천 틈새 카드: 오늘이면 '현재 시각 기준 진행 중 / 가장 임박한 틈새', 다른 요일·주말 미리보기면 그 요일의 첫 틈새
     //  · 이미 끝난 블록, 휴식으로 정한 블록, 추천이 없는 블록(시간이 너무 짧음 등)은 건너뛴다
     const blocks = plan.blocks;
-    const flashBtn = '<button type="button" class="btn btn-flash btn-block" data-action="flash-open">⚡ 갑자기 생긴 틈새 (휴강·대기)</button>';
+    const flashBtn = '<button type="button" class="btn btn-flash btn-block" data-action="flash-open">갑자기 생긴 틈새 (휴강·대기)</button>';
     const head = (badge) => `<div class="card-head"><h2>지금 추천 틈새</h2>${badge || ''}</div>`;
     const cur = blocks.find((b) => b.status === 'now');
     const restNow = cur && cur.rest ? cur : null;
     const target = restNow ? null : blocks.find((b) => b.status !== 'past' && !b.rest && b.recs.length) || null;
     let nowHtml;
     if (restNow) {
-      nowHtml = `${head('<span class="badge badge-rest">☕ 휴식 중</span>')}
+      nowHtml = `${head('<span class="badge badge-rest">휴식 중</span>')}
         <p class="now-time">${esc(blockTitle(restNow))}</p>
-        <div class="rest-note"><strong>☕ 재충전 휴식 시간 · 남은 ${restNow.avail}분</strong><p>${REST_MESSAGE}</p></div>
+        <div class="rest-note"><strong>재충전 휴식 시간 · 남은 ${restNow.avail}분</strong><p>${REST_MESSAGE}</p></div>
         ${flashBtn}`;
     } else if (target) {
       const key = `${target.id}:0`;
@@ -979,7 +986,7 @@ const TeumCore = (() => {
       const r0 = target.recs[0];
       const live = target.status === 'now';
       const when = live ? `진행 중 · 남은 ${target.avail}분` : isToday ? '다음 틈새' : `${DAY_NAMES[day]}요일 첫 틈새`;
-      const net = target.bufferOn ? `<p class="net-note">🍽️ 실제 가용 ${target.net}분 <span>(식사·이동 ${target.bufferApplied}분 제외)</span></p>` : '';
+      const net = target.bufferOn ? `<p class="net-note">실제 가용 ${target.net}분 <span>(식사·이동 ${target.bufferApplied}분 제외)</span></p>` : '';
       nowHtml = `${head(`<span class="badge ${live ? 'badge-now' : 'badge-soft'}">${esc(when)}</span>`)}
         <p class="now-time">${esc(blockTitle(target))}</p>
         ${net}
@@ -988,14 +995,14 @@ const TeumCore = (() => {
           <div class="rec-meta">${icon('clock', 13)} ${r0.minutes}분 · ${esc(PLACE_FULL[target.place])}${r0.reason ? ` · <span class="rec-reason">${esc(r0.reason)}</span>` : ''}</div>
           <div class="now-actions">
             <button type="button" class="btn btn-primary" data-action="start-rec" data-rec="${esc(key)}">${icon('play', 14)} 바로 시작</button>
-            ${canSwap(target) ? `<button type="button" class="btn btn-ghost btn-swap" data-action="swap-rec" data-rec="${esc(key)}" aria-label="다른 추천 목록에서 고르기" title="다른 추천">🔄 다른 추천</button>` : ''}
+            ${canSwap(target) ? `<button type="button" class="btn btn-ghost btn-swap" data-action="swap-rec" data-rec="${esc(key)}" aria-label="다른 추천 목록에서 고르기" title="다른 추천">${icon('swap', 14)} 다른 추천</button>` : ''}
           </div>
         </div>
         ${flashBtn}`;
     } else if (plan.hasClasses && isToday && !blocks.some((b) => b.status !== 'past')) {
       nowHtml = `${head()}<p class="muted">오늘 남은 틈새가 없어요. 수고 많았어요!</p>${flashBtn}`;
     } else if (plan.hasClasses && blocks.some((b) => b.status !== 'past' && b.rest)) {
-      nowHtml = `${head()}<p class="muted">남은 틈새를 휴식으로 정했어요. 충분히 재충전하세요 ☕</p>${flashBtn}`;
+      nowHtml = `${head()}<p class="muted">남은 틈새를 휴식으로 정했어요. 충분히 재충전하세요.</p>${flashBtn}`;
     } else {
       nowHtml = `${head()}<p class="muted">${plan.hasClasses ? '지금 바로 할 수 있는 미션이 없어요.' : '시간표를 입력하면 가장 가까운 틈새를 알려드려요.'}</p>${flashBtn}`;
     }
@@ -1059,7 +1066,7 @@ const TeumCore = (() => {
         <label class="task-check"><input type="checkbox" data-action="task-toggle" data-id="${esc(t.id)}" ${t.done ? 'checked' : ''} aria-label="완료 표시"><span class="checkmark">${icon('check', 14)}</span></label>
         <div class="task-body">
           <div class="task-title">${esc(t.title)}</div>
-          ${t.tip ? `<div class="mission-tip">💡 ${esc(t.tip)}</div>` : ''}
+          ${t.tip ? `<div class="mission-tip"><b class="tip-k">TIP</b> ${esc(t.tip)}</div>` : ''}
           <div class="task-meta">
             <span class="tag">${icon('clock', 12)} ${t.minutes}분</span>
             <span class="tag">${esc(PLACE_LABEL[t.place])}</span>
@@ -1096,7 +1103,7 @@ const TeumCore = (() => {
     box.innerHTML = `<div class="preview">
       <div class="preview-head">
         <span class="preview-badges">
-          <span class="badge ${isAI ? 'badge-ai' : 'badge-smart'}">${isAI ? '✨ Gemini API 실시간 생성' : '스마트 기본 엔진'}</span>
+          <span class="badge ${isAI ? 'badge-ai' : 'badge-smart'}">${isAI ? 'Gemini API 실시간 생성' : '스마트 기본 엔진'}</span>
           ${isAI && SOURCE_LABEL[p.source] ? `<span class="muted small">${esc(SOURCE_LABEL[p.source])}</span>` : ''}
         </span>
         <span class="muted small">총 ${p.missions.length}개 미션 · ${fmtDur(total)}</span>
@@ -1109,7 +1116,7 @@ const TeumCore = (() => {
           <span class="mission-no">${i + 1}</span>
           <div class="mission-body">
             <div class="mission-title">${esc(m.title)}</div>
-            ${m.tip ? `<div class="mission-tip">💡 ${esc(m.tip)}</div>` : ''}
+            ${m.tip ? `<div class="mission-tip"><b class="tip-k">TIP</b> ${esc(m.tip)}</div>` : ''}
             <div class="task-meta">
               <span class="tag">${icon('clock', 12)} ${m.minutes}분</span>
               <span class="tag">${esc(PLACE_LABEL[m.place])}</span>
@@ -1430,7 +1437,7 @@ const TeumCore = (() => {
         : '식사·이동 시간을 되돌렸어요.';
     } else {
       p.rest = p.rest && p.rest === dateStr ? '' : dateStr;
-      msg = p.rest ? '이번 공강은 재충전 휴식으로 정했어요. 할 일 압박 없이 쉬어요 ☕' : '휴식을 해제했어요. 다시 할 일을 추천해 드려요.';
+      msg = p.rest ? '이번 공강은 재충전 휴식으로 정했어요. 할 일 압박 없이 쉬어요.' : '휴식을 해제했어요. 다시 할 일을 추천해 드려요.';
     }
     if (p.buffer || p.rest) state.gapPrefs[key] = p;
     else delete state.gapPrefs[key];
@@ -1545,7 +1552,7 @@ const TeumCore = (() => {
         <div class="rec-meta">${icon('clock', 13)} ${r.minutes}분 · ${esc(PLACE_LABEL[r.place])} · ${esc(ENERGY_LABEL[r.energy])}${r.reason ? ` · <span class="rec-reason">${esc(r.reason)}</span>` : ''} ${safe}</div>
         <div class="now-actions">
           <button type="button" class="btn btn-primary" data-action="flash-start">${icon('play', 14)} 바로 시작</button>
-          ${pool.length > 1 ? '<button type="button" class="btn btn-ghost btn-swap" data-action="flash-swap" aria-label="다른 추천 목록에서 고르기">🔄 다른 추천</button>' : ''}
+          ${pool.length > 1 ? '<button type="button" class="btn btn-ghost btn-swap" data-action="flash-swap" aria-label="다른 추천 목록에서 고르기">' + icon('swap', 14) + ' 다른 추천</button>' : ''}
         </div>
       </div>`;
   }
@@ -1587,7 +1594,7 @@ const TeumCore = (() => {
       source: r.source === 'task' ? 'task' : 'template',
       ref: r.ref,
       blockType: f.place === 'desk' ? 'gap' : 'commute',
-      context: `⚡ 돌발 틈새 · ${f.minutes}분 · ${placeLabel.replace(/^\S+\s/, '')}`,
+      context: `돌발 틈새 · ${f.minutes}분 · ${placeLabel}`,
     });
   }
 
@@ -1793,7 +1800,7 @@ const TeumCore = (() => {
     } catch (err) {
       r = { server: { ok: false, message: '테스트를 마치지 못했어요.' }, key: { state: 'none', message: '' } };
     }
-    const row = (ok, label, msg) => `<li><span class="dot ${ok === true ? 'dot-on' : 'dot-off'}"></span><strong>${esc(label)}</strong> <span class="${ok === true ? 'test-ok' : 'muted'}">${ok === true ? '✅ ' : ok === 'none' ? '' : '⚠️ '}${esc(msg)}</span></li>`;
+    const row = (ok, label, msg) => `<li><span class="dot ${ok === true ? 'dot-on' : 'dot-off'}"></span><strong>${esc(label)}</strong> <span class="${ok === true ? 'test-ok' : 'muted'}">${ok === true ? '' : ok === 'none' ? '' : '확인 필요 · '}${esc(msg)}</span></li>`;
     box.innerHTML = `<ul class="test-list">${row(r.server.ok, '배포 서버 AI', r.server.message)}${row(r.key.state === 'ok' ? true : r.key.state === 'none' ? 'none' : false, `내 API 키${typed ? '(입력값)' : ''}`, r.key.message)}</ul>
       <p class="muted small">${r.server.ok || r.key.state === 'ok' ? '실제 Gemini AI를 사용할 수 있어요.' : '지금은 스마트 기본 엔진으로 동작해요. 앱은 문제없이 사용할 수 있어요.'}</p>`;
     btn.disabled = false;
@@ -1815,9 +1822,9 @@ const TeumCore = (() => {
       } else {
         const s = cloud.getStatus();
         const badge = s === 'synced'
-          ? '<span class="sync-badge" role="status" title="클라우드에 동기화됨" aria-label="동기화됨">☁️ <span class="sync-text">동기화됨</span></span>'
+          ? '<span class="sync-badge" role="status" title="클라우드에 동기화됨" aria-label="동기화됨">' + icon('cloud', 13) + ' <span class="sync-text">동기화됨</span></span>'
           : s === 'error'
-            ? `<button type="button" class="sync-badge is-error" data-action="cloud-retry" title="${esc(cloud.getError() || '동기화에 실패했어요')} (눌러서 다시 시도)" aria-label="동기화 실패, 다시 시도">⚠️ <span class="sync-text">동기화 실패 · 재시도</span></button>`
+            ? `<button type="button" class="sync-badge is-error" data-action="cloud-retry" title="${esc(cloud.getError() || '동기화에 실패했어요')} (눌러서 다시 시도)" aria-label="동기화 실패, 다시 시도">${icon('alert', 13)} <span class="sync-text">동기화 실패 · 재시도</span></button>`
             : '<span class="sync-badge is-syncing" role="status" title="동기화 중" aria-label="동기화 중"><span class="spinner" aria-hidden="true"></span><span class="sync-text">동기화 중…</span></span>';
         box.innerHTML = `<button type="button" class="auth-user" data-action="auth-open" title="${esc(u.email)}" aria-label="계정 메뉴: ${esc(u.email)}"><span class="auth-name">${esc(userName(u))}</span></button>${badge}`;
       }
@@ -1855,7 +1862,7 @@ const TeumCore = (() => {
       $('#auth-user-email').textContent = u.email;
       const s = cloud.getStatus();
       $('#auth-sync-line').innerHTML = s === 'synced'
-        ? '<span class="dot dot-on"></span> ☁️ 동기화됨 · 변경 사항이 자동으로 저장돼요'
+        ? '<span class="dot dot-on"></span> 동기화됨 · 변경 사항이 자동으로 저장돼요'
         : s === 'error'
           ? `<span class="dot dot-off"></span> ⚠️ ${esc(cloud.getError() || '동기화에 실패했어요')}`
           : '<span class="spinner" aria-hidden="true"></span> 동기화 중…';
@@ -1865,7 +1872,7 @@ const TeumCore = (() => {
     $('#auth-tab-signup').classList.toggle('is-active', signup);
     $('#auth-tab-signin').setAttribute('aria-selected', String(!signup));
     $('#auth-tab-signup').setAttribute('aria-selected', String(signup));
-    $('#auth-title').textContent = u ? '☁️ 내 계정' : signup ? '☁️ 회원가입' : '☁️ 클라우드 로그인';
+    $('#auth-title').textContent = u ? '내 계정' : signup ? '회원가입' : '클라우드 로그인';
     $('#auth-submit').textContent = ui.auth.busy ? '처리 중…' : signup ? '회원가입' : '로그인';
     $('#auth-submit').disabled = ui.auth.busy;
     $('#auth-password').setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
@@ -1920,19 +1927,19 @@ const TeumCore = (() => {
     renderAuth();
     if (!r || r.noop || r.error === 'cancelled' || r.error === 'not-signed-in') return;
     if (!r.ok) {
-      toast('클라우드에 연결하지 못했어요. 로컬 데이터로 계속 쓸 수 있어요. 상단 ⚠️ 배지를 눌러 다시 시도해 주세요.', 'error');
+      toast('클라우드에 연결하지 못했어요. 로컬 데이터로 계속 쓸 수 있어요. 상단 경고 배지를 눌러 다시 시도해 주세요.', 'error');
       return;
     }
     if (r.source === 'cloud') {
       if (r.changed) {
         adoptCloudState(r.state);
-        toast(r.backedUp ? '☁️ 클라우드 데이터를 불러왔어요. (이 기기의 기존 로컬 데이터는 백업해 뒀어요)' : '☁️ 클라우드에 저장된 데이터를 불러왔어요.', 'success');
+        toast(r.backedUp ? '클라우드 데이터를 불러왔어요. (이 기기의 기존 로컬 데이터는 백업해 뒀어요)' : '클라우드에 저장된 데이터를 불러왔어요.', 'success');
       }
     } else if (r.source === 'local-uploaded') {
       if (r.changed) adoptCloudState(r.state);
-      toast('☁️ 처음 로그인이라 현재 데이터를 클라우드에 올렸어요. 이제 자동으로 동기화돼요.', 'success');
+      toast('처음 로그인이라 현재 데이터를 클라우드에 올렸어요. 이제 자동으로 동기화돼요.', 'success');
     } else if (r.source === 'local-wins') {
-      toast('☁️ 방금 수정한 내용을 클라우드에 저장했어요.', 'success');
+      toast('방금 수정한 내용을 클라우드에 저장했어요.', 'success');
     }
   }
 
@@ -1995,8 +2002,8 @@ const TeumCore = (() => {
     renderAuth();
     if (rc && rc.changed) {
       adoptCloudState(rc.state);
-      toast('☁️ 다른 기기의 변경 내용을 불러왔어요.', 'success');
-    } else if (f && f.ok) toast('☁️ 동기화됨', 'success');
+      toast('다른 기기의 변경 내용을 불러왔어요.', 'success');
+    } else if (f && f.ok) toast('동기화됨', 'success');
     else toast(cloud.getError() || '동기화에 실패했어요. 잠시 후 다시 시도해 주세요.', 'error');
   }
 
@@ -2018,7 +2025,7 @@ const TeumCore = (() => {
       const rc = await cloud.checkRemote();
       if (rc && rc.changed) {
         adoptCloudState(rc.state);
-        toast('☁️ 다른 기기에서 바꾼 내용을 불러왔어요.', 'success');
+        toast('다른 기기에서 바꾼 내용을 불러왔어요.', 'success');
       }
     } catch (e) {
       /* 조용히 무시 */
