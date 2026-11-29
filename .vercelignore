@@ -1,0 +1,4 @@
+# 배포(공개 URL)에 불필요한 개발용 파일 — 서버리스 함수(api/)와 정적 파일에는 영향 없음
+tests
+supabase
+.env.example

@@ -1,0 +1,15 @@
+# 비밀 키 — 절대 커밋하지 않는다
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+
+# Vercel / Node
+.vercel
+node_modules/
+npm-debug.log*
+
+# OS / 에디터
+.DS_Store
+Thumbs.db

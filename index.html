@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3B5BDB">
+  <meta name="description" content="수업 시간표와 통학 시간 사이에 숨은 틈새시간을 자동으로 찾아, 딱 맞는 마이크로 미션으로 바꿔주는 AI 틈새시간 캠퍼스 매니저">
+  <title>틈캠 TeumCam · AI 틈새시간 캠퍼스 매니저</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B5BDB'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%2312B886' stroke-width='7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <!-- 헤더 + 빠른 체험 바 -->
+  <header class="app-header">
+    <div class="header-bg" aria-hidden="true"></div>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-text">
+          <div class="brand-name"><strong>틈캠</strong> <span>TeumCam</span></div>
+          <small>AI 틈새시간 캠퍼스 매니저</small>
+        </div>
+      </div>
+
+      <div class="header-date" id="header-date" aria-live="polite"></div>
+
+      <div class="header-actions">
+        <button type="button" class="mode-toggle" id="mode-toggle" role="switch" aria-checked="false" data-action="toggle-mode">
+          <span class="mode-track" aria-hidden="true"><span class="mode-thumb"></span></span>
+          <span class="mode-label" id="mode-label">집중 모드</span>
+        </button>
+        <button type="button" class="btn btn-sample" data-action="goto-ai">✨ AI 과제 쪼개기</button>
+        <div class="auth-area" id="auth-area">
+          <button type="button" class="btn btn-auth" data-action="auth-open">로그인</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 탭 내비게이션 (PC: 상단 탭 / 모바일: 하단 바) -->
+  <nav class="tabbar" id="tabbar" aria-label="주요 메뉴">
+    <div class="tabbar-inner" role="tablist">
+      <button type="button" class="tab-btn" role="tab" id="nav-dashboard" data-action="tab" data-tab="dashboard" aria-controls="tab-dashboard">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        <span>오늘의 틈새</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="nav-tasks" data-action="tab" data-tab="tasks" aria-controls="tab-tasks">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>AI 할 일</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="nav-schedule" data-action="tab" data-tab="schedule" aria-controls="tab-schedule">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>시간표·통학</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="nav-report" data-action="tab" data-tab="report" aria-controls="tab-report">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>리포트·설정</span>
+      </button>
+    </div>
+  </nav>
+
+  <main id="main" class="container">
+
+    <!-- ① 오늘의 틈새 대시보드 -->
+    <section id="tab-dashboard" class="tab-panel" role="tabpanel" aria-labelledby="nav-dashboard">
+      <div id="onboarding"></div>
+      <div class="summary-grid" id="summary-cards"></div>
+      <div class="dash-grid">
+        <div class="card timeline-card">
+          <div class="card-head">
+            <h2 id="timeline-title">오늘의 틈새 타임라인</h2>
+          </div>
+          <div class="day-chips" id="day-chips" role="group" aria-label="요일 선택"></div>
+          <div id="day-banner"></div>
+          <ol class="timeline" id="timeline"></ol>
+        </div>
+        <aside class="side-col">
+          <div class="card" id="now-card"></div>
+          <div class="card card-brief" id="brief-card"></div>
+          <div class="card" id="mini-week"></div>
+          <div class="card card-guide" id="guide-card"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ② AI 과제 쪼개기 & 할 일 보관함 -->
+    <section id="tab-tasks" class="tab-panel" role="tabpanel" aria-labelledby="nav-tasks" hidden>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>AI 틈새 과제 쪼개기</h2>
+            <span class="muted small">큰 일을 15~25분 미션으로</span>
+          </div>
+          <form id="ai-form" class="form-stack" autocomplete="off">
+            <label class="field">
+              <span>큰 과제 / 목표</span>
+              <input type="text" id="ai-topic" maxlength="80" placeholder="예) 마케팅 원론 팀플 자료조사" required>
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span>마감일 (선택)</span>
+                <input type="date" id="ai-deadline">
+              </label>
+              <label class="field">
+                <span>선호 장소</span>
+                <select id="ai-place">
+                  <option value="any">어디서나 (자동 배치)</option>
+                  <option value="transit">대중교통 이동 중</option>
+                  <option value="desk">캠퍼스 책상</option>
+                </select>
+              </label>
+            </div>
+            <div class="example-row" id="ai-examples">
+              <span class="muted small">예시:</span>
+              <button type="button" class="chip chip-btn" data-action="ai-example" data-text="마케팅 원론 팀플 자료조사">팀플 자료조사</button>
+              <button type="button" class="chip chip-btn" data-action="ai-example" data-text="유통관리사 기출 오답정리">기출 오답정리</button>
+              <button type="button" class="chip chip-btn" data-action="ai-example" data-text="전공 레포트 작성">전공 레포트</button>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="ai-submit">AI로 틈새 미션 쪼개기</button>
+          </form>
+          <div id="ai-preview" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>할 일 보관함</h2>
+            <span class="muted small" id="task-count"></span>
+          </div>
+          <form id="task-form" class="form-stack" autocomplete="off">
+            <label class="field">
+              <span>할 일 제목</span>
+              <input type="text" id="task-title" maxlength="80" placeholder="예) 회계원리 3장 개념 정리" required>
+            </label>
+            <div class="field-row field-row-3">
+              <label class="field">
+                <span>소요 시간</span>
+                <select id="task-minutes">
+                  <option value="10">10분</option>
+                  <option value="15">15분</option>
+                  <option value="20" selected>20분</option>
+                  <option value="30">30분</option>
+                  <option value="45">45분</option>
+                  <option value="60">60분</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>장소</span>
+                <select id="task-place">
+                  <option value="transit">대중교통</option>
+                  <option value="desk">캠퍼스 책상</option>
+                  <option value="any" selected>어디서나</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>에너지</span>
+                <select id="task-energy">
+                  <option value="focus" selected>집중</option>
+                  <option value="light">가벼움</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-outline btn-block">할 일 추가</button>
+          </form>
+
+          <div class="filters" aria-label="할 일 필터">
+            <div class="filter-group" id="filter-place" role="group" aria-label="장소 필터"></div>
+            <div class="filter-group" id="filter-energy" role="group" aria-label="에너지 필터"></div>
+          </div>
+          <ul class="task-list" id="task-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 내 시간표 & 통학 설정 -->
+    <section id="tab-schedule" class="tab-panel" role="tabpanel" aria-labelledby="nav-schedule" hidden>
+      <div class="two-col two-col-schedule">
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-head"><h2>통학 패턴</h2><span class="muted small">수정하면 틈새 블록이 즉시 재계산돼요</span></div>
+            <form id="commute-form" class="form-stack" autocomplete="off">
+              <div class="field-row">
+                <label class="field">
+                  <span>등교 소요 시간 (분)</span>
+                  <input type="number" id="commute-to" min="0" max="180" step="5" inputmode="numeric">
+                </label>
+                <label class="field">
+                  <span>하교 소요 시간 (분)</span>
+                  <input type="number" id="commute-from" min="0" max="180" step="5" inputmode="numeric">
+                </label>
+              </div>
+              <label class="field">
+                <span>통학 수단</span>
+                <select id="commute-mode">
+                  <option value="transit">대중교통</option>
+                  <option value="car">자차 운전</option>
+                  <option value="walk">도보</option>
+                </select>
+              </label>
+              <div class="field-row field-row-buffer">
+                <label class="field">
+                  <span>식사·이동 버퍼 (분)</span>
+                  <input type="number" id="buffer-min" min="10" max="90" step="5" inputmode="numeric">
+                </label>
+                <p class="muted small field-hint">공강 카드의 <strong>[🍽️ 식사·이동]</strong> 토글을 켰을 때 가용 시간에서 빼는 시간이에요.</p>
+              </div>
+              <label class="switch-row">
+                <input type="checkbox" id="commute-remote-campus">
+                <span class="switch-text">
+                  <strong>원격강의도 캠퍼스에서 수강</strong>
+                  <small>꺼져 있으면 원격강의는 집에서 듣는다고 보고, 첫 대면 일정(대면강의·교내 근로·소그룹) 직전에 등교, 마지막 대면 일정 직후에 하교로 계산해요. 대면 일정이 없는 날은 통학이 없어요.</small>
+                </span>
+              </label>
+              <div id="commute-preview" class="commute-preview"></div>
+              <div id="commute-note"></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>수업 추가</h2></div>
+            <form id="class-form" class="form-stack" autocomplete="off">
+              <div class="field-row">
+                <label class="field">
+                  <span>요일</span>
+                  <select id="class-day">
+                    <option value="1">월요일</option>
+                    <option value="2">화요일</option>
+                    <option value="3">수요일</option>
+                    <option value="4">목요일</option>
+                    <option value="5">금요일</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>유형</span>
+                  <select id="class-type">
+                    <option value="onsite">대면강의</option>
+                    <option value="remote">원격강의</option>
+                    <option value="work">교내 근로</option>
+                    <option value="activity">동아리·소그룹</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field">
+                <span>과목명 / 일정명</span>
+                <input type="text" id="class-name" maxlength="30" placeholder="예) 경영학원론, 교내 근로" required>
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  <span>시작 시간</span>
+                  <input type="time" id="class-start" value="09:00" required>
+                </label>
+                <label class="field">
+                  <span>종료 시간</span>
+                  <input type="time" id="class-end" value="10:30" required>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-outline btn-block">수업 추가</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>주간 시간표 · 틈새 지도</h2></div>
+          <div class="legend">
+            <span><i class="lg lg-class"></i>수업</span>
+            <span><i class="lg lg-commute"></i>통학</span>
+            <span><i class="lg lg-gap"></i>공강 틈새</span>
+          </div>
+          <div id="week-view"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ 되찾은 시간 리포트 & API 설정 -->
+    <section id="tab-report" class="tab-panel" role="tabpanel" aria-labelledby="nav-report" hidden>
+      <div class="two-col">
+        <div class="col-stack">
+          <div class="card" id="report-week"></div>
+          <div class="card" id="report-ratio"></div>
+          <div class="card" id="report-recent"></div>
+        </div>
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-head"><h2>Gemini API 키 (선택)</h2></div>
+            <p class="muted small desc">배포 버전에서는 별도 키 입력 없이 AI가 바로 작동합니다. 로컬 테스트나 개인 한도 사용 시에만 브라우저에 키를 저장하세요.</p>
+            <form id="key-form" class="form-stack" autocomplete="off">
+              <label class="field">
+                <span>API 키</span>
+                <input type="password" id="api-key-input" autocomplete="off" spellcheck="false" placeholder="AIza..." maxlength="200">
+              </label>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">키 저장</button>
+                <button type="button" class="btn btn-outline" data-action="key-test">연결 테스트</button>
+                <button type="button" class="btn btn-ghost" data-action="clear-key">키 삭제</button>
+              </div>
+            </form>
+            <div id="key-status" class="key-status" aria-live="polite"></div>
+            <div id="key-test-result" class="key-test-result" aria-live="polite"></div>
+            <p class="muted small desc">키는 이 브라우저의 <code>localStorage</code>에만 저장되며, AI 쪼개기를 쓸 때 Google 서버로만 전송돼요. 공용 PC에서는 사용 후 꼭 삭제해 주세요.</p>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>데이터 관리</h2></div>
+            <p class="muted small desc">모든 데이터는 이 기기의 브라우저에만 저장됩니다.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline" data-action="restore-sample">샘플 데이터 복구</button>
+              <button type="button" class="btn btn-danger" data-action="reset-data">전체 초기화</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 틈새 집중 타이머 모달 -->
+  <div class="modal" id="timer-modal" hidden>
+    <div class="modal-backdrop" data-action="timer-cancel"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="timer-title">
+      <p class="timer-context" id="timer-context"></p>
+      <h3 id="timer-title"></h3>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+          <circle class="ring-bg" cx="110" cy="110" r="96"/>
+          <circle class="ring-fg" id="ring-fg" cx="110" cy="110" r="96"/>
+        </svg>
+        <div class="ring-text">
+          <div class="ring-time" id="timer-time" role="timer">00:00</div>
+          <div class="ring-sub" id="timer-sub"></div>
+        </div>
+      </div>
+      <div class="timer-actions">
+        <button type="button" class="btn btn-outline" id="timer-toggle" data-action="timer-toggle">일시정지</button>
+        <button type="button" class="btn btn-primary" data-action="timer-finish">조기 완료</button>
+      </div>
+      <div class="timer-foot">
+        <label class="check-inline"><input type="checkbox" id="timer-speed"> 빠른 체험 (60배속)</label>
+        <button type="button" class="link-btn" data-action="timer-cancel">취소하고 닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 돌발 틈새 (휴강·대기) 모달 -->
+  <div class="modal" id="flash-modal" hidden>
+    <div class="modal-backdrop" data-action="flash-close"></div>
+    <div class="modal-card flash-card" role="dialog" aria-modal="true" aria-labelledby="flash-title">
+      <h3 id="flash-title">⚡ 갑자기 생긴 틈새</h3>
+      <p class="muted small flash-desc">휴강이나 대기처럼 시간표에 없던 틈이 생겼나요? 시간과 장소만 고르면 지금 딱 맞는 할 일을 골라 드려요.</p>
+      <div class="flash-label">얼마나 비나요?</div>
+      <div class="flash-group" id="flash-minutes" role="group" aria-label="남은 시간"></div>
+      <div class="flash-label">지금 어디예요?</div>
+      <div class="flash-group" id="flash-places" role="group" aria-label="현재 장소"></div>
+      <div id="flash-result" aria-live="polite"></div>
+      <div class="timer-foot"><span></span><button type="button" class="link-btn" data-action="flash-close">닫기</button></div>
+    </div>
+  </div>
+
+  <!-- '다른 추천' 선택 목록 모달 (돌발 틈새 모달 위에도 뜨도록 그 뒤에 둔다) -->
+  <div class="modal" id="pick-modal" hidden>
+    <div class="modal-backdrop" data-action="pick-close"></div>
+    <div class="modal-card pick-card" role="dialog" aria-modal="true" aria-labelledby="pick-title">
+      <h3 id="pick-title">🔄 다른 추천 고르기</h3>
+      <p class="muted small pick-context" id="pick-context"></p>
+      <ul class="pick-list" id="pick-list"></ul>
+      <div class="timer-foot"><span></span><button type="button" class="link-btn" data-action="pick-close">닫기</button></div>
+    </div>
+  </div>
+
+  <!-- 로그인 / 회원가입 / 계정 모달 (선택 기능 · 로그인 없이도 모든 기능 사용 가능) -->
+  <div class="modal" id="auth-modal" hidden>
+    <div class="modal-backdrop" data-action="auth-close"></div>
+    <div class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <h3 id="auth-title">☁️ 클라우드 로그인</h3>
+
+      <!-- 비로그인 -->
+      <div id="auth-guest">
+        <div class="auth-tabs" role="tablist" aria-label="로그인 또는 회원가입">
+          <button type="button" class="auth-tab is-active" role="tab" id="auth-tab-signin" data-action="auth-tab" data-mode="signin" aria-selected="true">로그인</button>
+          <button type="button" class="auth-tab" role="tab" id="auth-tab-signup" data-action="auth-tab" data-mode="signup" aria-selected="false">회원가입</button>
+        </div>
+        <form id="auth-form" class="form-stack" novalidate>
+          <label class="field">
+            <span>이메일</span>
+            <input type="email" id="auth-email" autocomplete="email" inputmode="email" maxlength="120" placeholder="you@example.com">
+          </label>
+          <label class="field">
+            <span>비밀번호</span>
+            <input type="password" id="auth-password" autocomplete="current-password" maxlength="72" placeholder="6자 이상">
+          </label>
+          <p class="auth-msg" id="auth-msg" role="alert" aria-live="assertive"></p>
+          <button type="submit" class="btn btn-primary btn-block" id="auth-submit">로그인</button>
+        </form>
+        <p class="muted small auth-note">로그인하지 않아도 모든 기능을 그대로 쓸 수 있어요. 로그인하면 시간표·할 일·기록이 클라우드에 저장돼 다른 기기에서도 이어서 쓸 수 있어요.</p>
+      </div>
+
+      <!-- 로그인 상태 -->
+      <div id="auth-user" hidden>
+        <p class="auth-who">로그인 계정 <strong id="auth-user-email"></strong></p>
+        <div class="auth-sync" id="auth-sync-line" aria-live="polite"></div>
+        <div class="btn-row auth-actions">
+          <button type="button" class="btn btn-outline" data-action="cloud-sync">지금 동기화</button>
+          <button type="button" class="btn btn-ghost" data-action="auth-logout">로그아웃</button>
+        </div>
+        <p class="muted small auth-note">시간표·통학 설정·할 일·식사/휴식 상태·되찾은 시간 기록이 자동으로 저장돼요. Gemini API 키는 이 브라우저에만 남고 업로드되지 않아요. 로그아웃해도 이 기기의 데이터는 그대로 남아 로컬 모드로 계속 쓸 수 있어요.</p>
+      </div>
+
+      <!-- Supabase 미설정 -->
+      <div id="auth-off" hidden>
+        <p class="banner banner-info auth-off-msg"><span>클라우드 로그인이 아직 설정되지 않았어요. 지금은 이 기기에만 저장하는 <strong>로컬 모드</strong>로 모든 기능이 정상 동작해요.</span></p>
+        <p class="muted small auth-note" id="auth-off-detail"></p>
+      </div>
+
+      <div class="timer-foot"><span></span><button type="button" class="link-btn" data-action="auth-close">닫기</button></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <noscript><p class="noscript">틈캠은 JavaScript가 필요해요. 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+
+  <!-- Supabase JS v2 (선택 기능: 로그인·클라우드 동기화). 로딩에 실패해도 앱은 로컬 모드로 정상 동작 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+  <script src="supabaseConfig.js"></script>
+  <script src="data.js"></script>
+  <script src="storage.js"></script>
+  <script src="aiShared.js"></script>
+  <script src="aiService.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
