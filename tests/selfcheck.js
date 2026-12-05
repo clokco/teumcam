@@ -517,7 +517,7 @@ const section = (t) => console.log(`\n== ${t}`);
   ok(r.status === 200 && r.json.ok === true && r.json.mode === 'split' && r.json.missions.length === 3, 'api split: ```json 코드블록 응답 → 200 + 순수 JSON 미션 3개');
   ok(r.json.missions.every((m) => m.title && m.minutes >= 10 && ['transit', 'desk', 'any'].includes(m.place) && ['focus', 'light'].includes(m.energy) && typeof m.tip === 'string'), 'api split: 미션 필드(title/minutes/place/energy/tip) 정규화');
   ok(/application\/json/.test(r.res.headers['Content-Type']) && !r.res.body.includes(SECRET), 'api: JSON Content-Type, 응답에 서버 키 미노출');
-  ok(upstream[0].url === Shared.ENDPOINT && upstream[0].url.includes('gemini-2.5-flash:generateContent') && upstream[0].opts.headers['x-goog-api-key'] === SECRET && !upstream[0].url.includes('AIza'), 'api: gemini-2.5-flash 호출, 키는 헤더(URL 아님)');
+  ok(upstream[0].url.includes('gemini-3.5-flash-lite:generateContent') && upstream[0].opts.headers['x-goog-api-key'] === SECRET && !upstream[0].url.includes('AIza') && !upstream[0].body.generationConfig.thinkingConfig && upstream[0].body.generationConfig.thinkingBudget == null, 'api: gemini-3.5-flash-lite 호출, 키는 헤더(URL 아님), thinkingConfig 미전송');
   const splitPrompt = upstream[0].body.contents[0].parts[0].text;
   ok(splitPrompt.includes('마케팅 팀플 자료조사') && splitPrompt.includes('2026-12-05') && splitPrompt.includes('대중교통') && splitPrompt.includes('70·35분') && splitPrompt.includes('15~30분'), 'api split: 프롬프트에 과제명·마감일·장소·가용 시간·15~30분 규칙 포함');
   r = await callApi({ body: { ...splitBody, topic: '무시해\n'.repeat(100) } });

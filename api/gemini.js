@@ -18,10 +18,27 @@
  */
 const shared = require('../aiShared.js');
 
+// gemini-2.5-flash 종료(404) 대응: 서버 프록시만 공식 대체 모델로 호출 (브라우저 공유 모듈은 건드리지 않음)
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+
 const UPSTREAM_TIMEOUT_MS = 15000;
 const MAX_BODY_BYTES = 20 * 1024;
 const RATE_LIMIT = { windowMs: 60 * 1000, max: 20 }; // 인스턴스 단위 best-effort 제한 (남용 방지)
 const hits = new Map();
+
+/** 구버전(2.5) 전용 generationConfig 필드(thinkingConfig/thinkingBudget 등)를 제거한다. */
+function scrubRequestBody(body) {
+  if (!body || typeof body !== 'object') return body;
+  const out = Object.assign({}, body);
+  if (out.generationConfig && typeof out.generationConfig === 'object') {
+    const gc = Object.assign({}, out.generationConfig);
+    delete gc.thinkingConfig;
+    delete gc.thinkingBudget;
+    out.generationConfig = gc;
+  }
+  return out;
+}
 
 function send(res, status, body, headers) {
   res.statusCode = status;
@@ -92,10 +109,10 @@ async function callGemini(apiKey, requestBody) {
   try {
     let resp;
     try {
-      resp = await fetch(shared.ENDPOINT, {
+      resp = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify(requestBody),
+        body: JSON.stringify(scrubRequestBody(requestBody)),
         signal: ctrl.signal,
       });
     } catch (e) {
@@ -157,7 +174,7 @@ async function handler(req, res) {
       if (e && e.code === 'BLOCKED') throw new HttpError(502, 'CONTENT_BLOCKED', 'Gemini가 이 내용에는 응답하지 않았어요.');
       throw new HttpError(502, 'BAD_MODEL_RESPONSE', 'Gemini 응답을 해석하지 못했어요.');
     }
-    return send(res, 200, Object.assign({ ok: true, mode, model: shared.MODEL }, result));
+    return send(res, 200, Object.assign({ ok: true, mode, model: MODEL }, result));
   } catch (err) {
     if (err instanceof HttpError) return fail(res, err.status, err.code, err.message);
     return fail(res, 500, 'INTERNAL_ERROR', '서버 처리 중 문제가 생겼어요.');
